@@ -1,23 +1,21 @@
-# Shared dependencies for all agents in this monorepo.
-# Agent-specific deps go in agents/<agent-name>/requirements.txt
+# Dependencies shared by all agents.
 
-# Core agent framework
+# Agent framework
 langgraph
 langchain
 langchain-core
 
-# LLM provider
-langchain-google-genai
+# LLM providers: install the package for the provider in MODEL=<provider>/...
+langchain-ollama         # ollama/...
+# langchain-google-genai # google_genai/...
+# langchain-openai       # openai/...
+# langchain-anthropic    # anthropic/...
 
-# Local dev server + deploy CLI (`langgraph dev`, `langgraph build`)
+# Dev server and deploy CLI (`langgraph dev`, `langgraph build`)
 langgraph-cli[inmem]
 
-# Persistence (thread memory that survives restarts)
-langgraph-checkpoint-sqlite
-
-# Tracing / debugging / evals
+# Tracing and debugging
 langsmith
 
-# Config & data
+# Loads .env
 python-dotenv
-pydantic

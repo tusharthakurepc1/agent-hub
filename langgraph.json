@@ -2,7 +2,7 @@
   "$schema": "https://langgra.ph/schema.json",
   "dependencies": ["."],
   "graphs": {
-    "template": "./agents/_template/src/agent.py:graph"
+    "basic_agent": "./agents/basic_agent/agent.py:graph"
   },
   "env": ".env"
 }

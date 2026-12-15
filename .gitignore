@@ -35,5 +35,3 @@ outputs/
 
 # Local LangGraph state
 .langgraph_api/
-*.sqlite
-*.sqlite-*

@@ -8,8 +8,8 @@ version = "0.1.0"
 requires-python = ">=3.11"
 dynamic = ["dependencies"]
 
-[tool.setuptools]
-packages = ["shared"]
+[tool.setuptools.packages.find]
+include = ["shared*", "agents*"]
 
 [tool.setuptools.dynamic]
 dependencies = { file = ["requirements.txt"] }
