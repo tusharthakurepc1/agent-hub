@@ -1,0 +1,23 @@
+# Shared dependencies for all agents in this monorepo.
+# Agent-specific deps go in agents/<agent-name>/requirements.txt
+
+# Core agent framework
+langgraph
+langchain
+langchain-core
+
+# LLM provider
+langchain-google-genai
+
+# Local dev server + deploy CLI (`langgraph dev`, `langgraph build`)
+langgraph-cli[inmem]
+
+# Persistence (thread memory that survives restarts)
+langgraph-checkpoint-sqlite
+
+# Tracing / debugging / evals
+langsmith
+
+# Config & data
+python-dotenv
+pydantic
