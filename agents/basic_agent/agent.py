@@ -7,15 +7,17 @@ MEMORY_SIZE messages of the conversation (thread) are kept.
 Run in the terminal:   python -m agents.basic_agent.agent
 Run in the dev server: langgraph dev   (the server keeps memory per thread)
 """
-from langchain_core.messages import HumanMessage, RemoveMessage, SystemMessage
+from langchain_core.messages import RemoveMessage, SystemMessage
 from langgraph.graph import START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
 from agents.basic_agent.prompt import SYSTEM_PROMPT
+from agents.knowledge_agent.knowledge import knowledge_search_tool, load_document_tool
 from shared.llm import get_llm
-from tools import calculator, get_current_datetime, load_document
+from shared.memory import forget_old
+from tools import calculator, get_current_datetime
 
-TOOLS = [get_current_datetime, calculator, load_document]  # the tools this agent can use
+TOOLS = [get_current_datetime, calculator, load_document_tool, knowledge_search_tool]  # the tools this agent can use
 MEMORY_SIZE = 10  # messages to keep, including tool calls and results
 
 
@@ -25,21 +27,13 @@ def chat(state: MessagesState) -> dict:
     reply = llm.invoke([SystemMessage(SYSTEM_PROMPT), *state["messages"]])
 
     if reply.tool_calls:  # the turn isn't over: the tools run next
+        for call in reply.tool_calls:
+            # Small models sometimes wrap arguments as {"parameters": {...}}: unwrap them.
+            if isinstance(call["args"].get("parameters"), dict):
+                call["args"] = call["args"]["parameters"]
         return {"messages": [reply]}
 
-    return {"messages": [reply, *forget_old(state["messages"])]}
-
-
-def forget_old(messages: list) -> list[RemoveMessage]:
-    """Remove messages beyond MEMORY_SIZE.
-
-    The kept part always starts at one of your messages, so a tool result is never
-    kept without the tool call it answers (most providers reject that).
-    """
-    cut = len(messages) + 1 - MEMORY_SIZE  # +1 for the reply being added
-    user_turns = [i for i, m in enumerate(messages) if isinstance(m, HumanMessage)]
-    keep_from = next((i for i in user_turns if i >= cut), user_turns[-1] if user_turns else 0)
-    return [RemoveMessage(id=m.id) for m in messages[:keep_from]]
+    return {"messages": [reply, *forget_old(state["messages"], MEMORY_SIZE)]}
 
 
 builder = StateGraph(MessagesState)

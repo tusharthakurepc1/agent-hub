@@ -46,13 +46,14 @@ def get_llm(model: str | None = None, temperature: float | None = None) -> BaseC
         base_url = os.getenv("BASE_URL") or None
         api_key = os.getenv("API_KEY") or None
     timeout = float(os.getenv("MODEL_TIMEOUT", "60"))
+    max_tokens = int(os.getenv("MODEL_MAX_TOKENS", "1024"))  # caps reply length, so a model can't run forever
 
     if provider == "ollama":
         # Ollama takes its timeout and API key through its HTTP client settings.
         headers = {"Authorization": f"Bearer {api_key}"} if api_key else None
-        options = {"client_kwargs": {"timeout": timeout, "headers": headers}}
+        options = {"client_kwargs": {"timeout": timeout, "headers": headers}, "num_predict": max_tokens}
     else:
-        options = {"timeout": timeout, "max_retries": int(os.getenv("MODEL_MAX_RETRIES", "2"))}
+        options = {"timeout": timeout, "max_retries": int(os.getenv("MODEL_MAX_RETRIES", "2")), "max_tokens": max_tokens}
         if api_key:
             options["api_key"] = api_key
 
