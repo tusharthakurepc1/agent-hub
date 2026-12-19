@@ -9,7 +9,7 @@ requires-python = ">=3.11"
 dynamic = ["dependencies"]
 
 [tool.setuptools.packages.find]
-include = ["shared*", "agents*"]
+include = ["shared*", "agents*", "tools*"]
 
 [tool.setuptools.dynamic]
 dependencies = { file = ["requirements.txt"] }

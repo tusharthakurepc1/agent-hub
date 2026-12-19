@@ -11,6 +11,15 @@ langchain-ollama         # ollama/...
 # langchain-openai       # openai/...
 # langchain-anthropic    # anthropic/...
 
+# Vector database (embeddings, semantic search)
+chromadb
+tokenizers<1  # chromadb's default embedding breaks on tokenizers 1.0 (no enable_truncation)
+
+# Document loading and chunking
+langchain-community
+langchain-text-splitters
+pypdf
+
 # Dev server and deploy CLI (`langgraph dev`, `langgraph build`)
 langgraph-cli[inmem]
 

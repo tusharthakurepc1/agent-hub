@@ -2,7 +2,7 @@
 
 A monorepo of Python agents built with [LangGraph](https://langchain-ai.github.io/langgraph/). Each agent lives in its own folder under `agents/`. All agents share one `.env`, which sets the model they use.
 
-**basic_agent:** a chat agent that answers using the last 10 messages of the conversation.
+**basic_agent:** a chat agent with a calculator and a date/time tool that answers using the last 10 messages of the conversation.
 
 ## Repo layout
 
@@ -15,6 +15,7 @@ agent-hub/
 ├── shared/
 │   ├── config.py         # loads .env
 │   └── llm.py            # get_llm() and call_llm()
+├── tools/                # tools any agent can use, one file per tool
 ├── langgraph.json        # agents served by `langgraph dev`
 ├── requirements.txt
 ├── pyproject.toml

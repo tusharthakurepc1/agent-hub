@@ -35,3 +35,6 @@ outputs/
 
 # Local LangGraph state
 .langgraph_api/
+
+# ChromaDB data
+chroma_data/
