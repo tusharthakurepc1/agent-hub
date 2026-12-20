@@ -1,5 +1,4 @@
-from agents.knowledge_agent.knowledge import knowledge_search_tool as knowledge_search, load_document_tool as load_document
-from tools import calculator, get_current_datetime
+from agents.basic_agent.tools import calculator, get_current_datetime, knowledge_search, load_document
 
 # print(calculator.invoke({"expression": "234 * 19"}))      # 4446
 # print(get_current_datetime.invoke({}))

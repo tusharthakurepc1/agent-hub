@@ -3,9 +3,9 @@
 A monorepo of Python agents built with [LangGraph](https://langchain-ai.github.io/langgraph/). Each agent lives in its own folder under `agents/`. All agents share one `.env`, which sets the model they use.
 
 **Agents**
-- **assistant:** answers questions about your documents. It plans and answers, the knowledge agent searches, and each answer is reviewed, with up to 3 attempts.
-- **knowledge_agent:** loads PDFs into ChromaDB and searches them.
-- **basic_agent:** a chat agent with tools that answers using the last 10 messages of the conversation.
+- **assistant** (`assistant`): answers questions about your documents. It plans and answers, the knowledge agent searches, and each answer is reviewed, with up to 3 attempts.
+- **knowledge_agent** (`kb-agent`): loads PDFs into ChromaDB and searches them.
+- **basic_agent** (`basic-agent`): a chat agent with tools that answers using the last 10 messages of the conversation.
 
 ## Repo layout
 
@@ -14,12 +14,17 @@ agent-hub/
 ├── agents/
 │   ├── assistant/        # plans, answers, reviews; uses knowledge_agent (agent.py, nodes.py, prompts.py, state.py)
 │   ├── knowledge_agent/  # load + search documents (knowledge.py, agent.py)
-│   └── basic_agent/      # chat agent with tools (agent.py, prompt.py)
+│   └── basic_agent/      # chat agent; the model calls its tools (agent.py, prompt.py, tools.py)
 ├── shared/
 │   ├── config.py         # loads .env
+│   ├── calculator.py     # safe arithmetic (assistant + basic-agent)
+│   ├── current_datetime.py
 │   ├── llm.py            # get_llm() and call_llm()
 │   └── memory.py         # forget_old(): short-term memory trimming
-├── tools/                # tools any agent can use, one file per tool
+├── src/
+│   ├── app.py            # FastAPI app, mounts the routers under /agent-hub
+│   ├── api/routers/      # health.py, agent.py (mounted at /agent-hub/api/v1/platform/agent)
+│   └── registry.py       # agent ids -> graphs
 ├── langgraph.json        # agents served by `langgraph dev`
 ├── requirements.txt
 ├── pyproject.toml
@@ -29,12 +34,28 @@ agent-hub/
 ## Installation
 
 ```bash
+# 1. Clone and enter
+git clone <repo>
+cd agent-hub
+
+# 2. Create virtual environment
 python3 -m venv .venv
 source .venv/bin/activate
+
+# 3. Install dependencies
 pip install -r requirements.txt
 pip install -e .
+
+# 4. Configure environment
 cp .env.example .env
+# Edit .env: set MODEL (and API_KEY for hosted models)
+
+# 5. Run the API server
+uvicorn src.app:app --reload
 ```
+
+The API is then at http://localhost:8000 (docs at http://localhost:8000/docs).
+Use `--port 9000` for another port, and `--host 0.0.0.0` to reach it from other machines.
 
 Set the model in `.env`. To switch models, change only these lines:
 

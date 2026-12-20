@@ -17,6 +17,8 @@ from agents.assistant.state import AssistantState, ChatState
 from agents.knowledge_agent.agent import graph as knowledge_agent
 from agents.assistant.nodes import MAX_ATTEMPTS, answer, evaluate, finalize, run_tools, understand
 
+AGENT_ID = "assistant"  # used by the API and langgraph.json
+
 
 # ---------- Routing ----------
 
@@ -61,42 +63,3 @@ builder.add_edge("finalize", END)
 
 # The dev server adds its own memory store, so `graph` is compiled without one.
 graph = builder.compile()
-
-
-def _trace(node: str, update: dict) -> str | None:
-    """One line describing what a step did, for the terminal."""
-    if node == "understand":
-        docs = f"search {update['search_query']!r}" if update["needs_documents"] else "no document search"
-        tool = f", tool {update['tool']}({update['tool_input']!r})" if update["tool"] != "none" else ""
-        return f"[understand] {update['question']!r} → {docs}{tool}"
-    if node == "knowledge_agent":
-        return f"[knowledge] {len(update.get('passages', []))} passages"
-    if node == "run_tools":
-        return f"[tools] {'; '.join(update['tool_results']) or 'none'}"
-    if node == "evaluate":
-        note = f": {update['feedback']}" if update["verdict"] == "fail" and update.get("feedback") else ""
-        return f"[evaluate] attempt {update['attempts']}/{MAX_ATTEMPTS} → {update['verdict']}{note}"
-    return None
-
-
-if __name__ == "__main__":
-    from langgraph.checkpoint.memory import InMemorySaver
-
-    app = builder.compile(checkpointer=InMemorySaver())  # memory lasts while this runs
-    config = {"configurable": {"thread_id": "terminal"}}
-
-    print("Chat with the assistant. Type 'exit' to quit.")
-    while True:
-        try:
-            text = input("\nYou: ").strip()
-        except (KeyboardInterrupt, EOFError):
-            break
-        if text.lower() in ("exit", "quit"):
-            break
-        if not text:
-            continue
-        for chunk in app.stream({"messages": [{"role": "user", "content": text}]}, config, stream_mode="updates"):
-            for node, update in chunk.items():
-                if line := _trace(node, update or {}):
-                    print("  " + line)
-        print("Agent:", app.get_state(config).values["messages"][-1].content)

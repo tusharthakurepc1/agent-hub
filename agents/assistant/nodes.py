@@ -3,7 +3,8 @@
 Each function is a LangGraph node: it reads the shared AssistantState and returns
 the fields it changes. The assistant graph (agents/assistant/agent.py) wires them up.
 
-Tools are chosen by the model in a structured plan, then run here in code. That is
+Tools are chosen by the model in a structured plan, then run here in code by calling
+shared/calculator.py and shared/current_datetime.py directly. That is
 more reliable for small models than letting them emit tool calls themselves.
 """
 import logging
@@ -13,12 +14,13 @@ from typing import Literal
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
+from agents.assistant.prompts import ANSWER_PROMPT, EVALUATE_PROMPT, RETRY_NOTE, UNDERSTAND_PROMPT
 from agents.assistant.state import AssistantState
 from agents.knowledge_agent.knowledge import format_passages
-from agents.assistant.prompts import ANSWER_PROMPT, EVALUATE_PROMPT, RETRY_NOTE, UNDERSTAND_PROMPT
+from shared.calculator import calculate
+from shared.current_datetime import now_text
 from shared.llm import get_llm
 from shared.memory import forget_old
-from tools import calculator, get_current_datetime
 
 logger = logging.getLogger(__name__)
 
@@ -26,8 +28,6 @@ MAX_ATTEMPTS = 3    # answers per turn, including retries
 MEMORY_SIZE = 10    # conversation messages kept between turns
 FIRST_TOP_N = 5     # passages on the first search
 TOP_N_STEP = 4      # extra passages on each retry
-
-TOOLS = {"calculator": calculator, "get_current_datetime": get_current_datetime}
 
 
 class Plan(BaseModel):
@@ -113,10 +113,13 @@ def run_tools(state: AssistantState) -> dict:
     name = state.get("tool", "none")
     if name == "calculator":
         expression = state.get("tool_input") or state.get("question", "")
-        result = calculator.invoke({"expression": expression})
+        try:
+            result = str(calculate(expression))
+        except Exception as exc:  # the answer step sees the error and can say so
+            result = f"Error: could not calculate: {exc}"
         return {"tool_results": [f"calculator({expression!r}) = {result}"]}
     if name == "get_current_datetime":
-        return {"tool_results": [f"current date and time: {get_current_datetime.invoke({})}"]}
+        return {"tool_results": [f"current date and time: {now_text()}"]}
     return {"tool_results": []}
 
 

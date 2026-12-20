@@ -1,8 +1,6 @@
-"""Tool: safe calculator for arithmetic expressions."""
+"""Safe calculator for arithmetic expressions. Used by the assistant and by basic-agent's calculator tool."""
 import ast
 import operator
-
-from langchain_core.tools import tool
 
 # Only these operations are allowed, so the calculator can't run arbitrary code.
 OPERATORS = {
@@ -31,10 +29,6 @@ def _evaluate(node: ast.AST) -> float:
     raise ValueError("only numbers and + - * / // % ** ( ) are allowed")
 
 
-@tool
-def calculator(expression: str) -> str:
-    """Calculate a math expression, e.g. '234 * 19' or '(2 + 3) ** 2'. Use it for any arithmetic."""
-    try:
-        return str(_evaluate(ast.parse(expression, mode="eval").body))
-    except Exception as exc:  # the error goes back to the model so it can fix its input
-        return f"Error: could not calculate {expression!r}: {exc}"
+def calculate(expression: str) -> float:
+    """Return the value of an arithmetic expression. Raises ValueError or SyntaxError on bad input."""
+    return _evaluate(ast.parse(expression, mode="eval").body)

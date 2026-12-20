@@ -2,9 +2,9 @@
   "$schema": "https://langgra.ph/schema.json",
   "dependencies": ["."],
   "graphs": {
-    "basic_agent": "./agents/basic_agent/agent.py:graph",
+    "basic-agent": "./agents/basic_agent/agent.py:graph",
     "assistant": "./agents/assistant/agent.py:graph",
-    "knowledge_agent": "./agents/knowledge_agent/agent.py:graph"
+    "kb-agent": "./agents/knowledge_agent/agent.py:graph"
   },
   "env": ".env"
 }

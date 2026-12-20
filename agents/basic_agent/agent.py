@@ -5,19 +5,18 @@ their results, until it gives a final answer. After that, only the last
 MEMORY_SIZE messages of the conversation (thread) are kept.
 
 Run in the terminal:   python -m agents.basic_agent.agent
-Run in the dev server: langgraph dev   (the server keeps memory per thread)
+Run in the dev server: langgraph dev   (graph "basic-agent"; the server keeps memory per thread)
 """
 from langchain_core.messages import RemoveMessage, SystemMessage
 from langgraph.graph import START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
 from agents.basic_agent.prompt import SYSTEM_PROMPT
-from agents.knowledge_agent.knowledge import knowledge_search_tool, load_document_tool
+from agents.basic_agent.tools import TOOLS  # the tools this agent can use
 from shared.llm import get_llm
 from shared.memory import forget_old
-from tools import calculator, get_current_datetime
 
-TOOLS = [get_current_datetime, calculator, load_document_tool, knowledge_search_tool]  # the tools this agent can use
+AGENT_ID = "basic-agent"  # used by the API and langgraph.json
 MEMORY_SIZE = 10  # messages to keep, including tool calls and results
 
 

@@ -23,6 +23,10 @@ pypdf
 # Dev server and deploy CLI (`langgraph dev`, `langgraph build`)
 langgraph-cli[inmem]
 
+# HTTP API (src/app.py): FastAPI app, served by uvicorn
+fastapi
+uvicorn[standard]  # ASGI server: `uvicorn src.app:app --reload`
+
 # Tracing and debugging
 langsmith
 

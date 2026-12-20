@@ -18,7 +18,6 @@ from pathlib import Path
 
 import chromadb
 from langchain_community.document_loaders import PyPDFLoader
-from langchain_core.tools import tool
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from shared.config import REPO_ROOT
@@ -111,23 +110,6 @@ def format_passages(passages: list[dict]) -> str:
     if not passages:
         return "No passages found."
     return "\n".join(f"[{i}] ({p['source']}, page {p['page']}) {p['text']}" for i, p in enumerate(passages, start=1))
-
-
-# ---------- The same functions as tools, for agents that call tools themselves ----------
-
-@tool("load_document")
-def load_document_tool(file_path: str) -> int:
-    """Load a PDF file into the user's knowledge base. Returns how many chunks were added (0 if already loaded)."""
-    return load_document(file_path)
-
-
-@tool("knowledge_search")
-def knowledge_search_tool(query: str, top_n: int = 5) -> str:
-    """Search the user's own documents (resume, notes) and return the top_n matching passages. Call it first for every question. If nothing relevant is returned, say it was not found in their documents."""
-    passages = search(query, top_n)
-    if not passages:
-        return "No results: nothing matched, or no documents are loaded."
-    return format_passages(passages)
 
 
 if __name__ == "__main__":

@@ -1,13 +1,15 @@
 """Knowledge agent: searches the knowledge base for a query.
 
 Used as a step inside the assistant graph, and runnable on its own in
-`langgraph dev` (input: {"search_query": "...", "top_n": 5}).
+`langgraph dev` as "kb-agent" (input: {"search_query": "...", "top_n": 5}).
 """
 from typing import TypedDict
 
 from langgraph.graph import START, StateGraph
 
 from agents.knowledge_agent.knowledge import search
+
+AGENT_ID = "kb-agent"  # used by the API and langgraph.json
 
 
 class KnowledgeState(TypedDict, total=False):
