@@ -1,8 +1,12 @@
 """Every agent the API can run, by its identifier.
 
 To expose a new agent: give its module an AGENT_ID and add an Agent entry below.
-Chat agents take a message and keep a conversation per thread_id; others map the
-message onto their own input (kb-agent uses it as the search query).
+Chat agents take a message; others map the message onto their own input
+(kb-agent uses it as the search query).
+
+Memory: every agent runs without memory by default (`graph`). Agents with
+memory=True also have `memory_graph`, which keeps a conversation per thread_id;
+the API uses it only when the request sends a thread_id.
 """
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -23,12 +27,14 @@ class Agent:
     builder: StateGraph
     to_input: Callable[[str, dict], dict]     # (message, options) -> graph input
     to_output: Callable[[dict], dict]          # final graph state -> API output
-    memory: bool = True                        # keep a conversation per thread_id?
-    graph: Any = field(init=False)
+    memory: bool = True                        # can it keep a conversation per thread_id?
+    graph: Any = field(init=False)             # no memory: every call starts fresh
+    memory_graph: Any = field(init=False)      # remembers per thread_id (None if memory=False)
 
     def __post_init__(self):
-        # Each agent gets its own memory, so thread ids never mix between agents.
-        self.graph = self.builder.compile(checkpointer=InMemorySaver() if self.memory else None)
+        self.graph = self.builder.compile()
+        # Each agent gets its own store, so thread ids never mix between agents.
+        self.memory_graph = self.builder.compile(checkpointer=InMemorySaver()) if self.memory else None
 
 
 def _chat_input(message: str, options: dict) -> dict:
