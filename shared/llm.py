@@ -69,7 +69,7 @@ def _open_ai(name: str, temperature: float) -> BaseChatModel:
 
 
 @lru_cache  # create each model once, then reuse it
-def get_llm(provider: str | None = "ollama", temperature: float | None = None) -> BaseChatModel:
+def get_llm(provider: str | None = None, temperature: float | None = None) -> BaseChatModel:
     """Return a chat model. Anything not passed in comes from the settings."""
     provider = provider or settings.model
     name = parse_model(provider)
