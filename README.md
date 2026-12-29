@@ -16,10 +16,10 @@ agent-hub/
 │   ├── knowledge_agent/  # load + search documents (knowledge.py, agent.py)
 │   └── basic_agent/      # chat agent; the model calls its tools (agent.py, prompt.py, tools.py)
 ├── shared/
-│   ├── config.py         # loads .env
+│   ├── config.py         # reads .env: all settings, as `settings`
 │   ├── calculator.py     # safe arithmetic (assistant + basic-agent)
 │   ├── current_datetime.py
-│   ├── llm.py            # get_llm() and call_llm()
+│   ├── llm.py            # get_llm() and call_llm(): Ollama or OpenAI (via LiteLLM)
 │   ├── db/chroma.py      # get_chroma_client()
 │   └── memory.py         # forget_old(): short-term memory trimming
 ├── src/
@@ -49,7 +49,7 @@ pip install -e .
 
 # 4. Configure environment
 cp .env.example .env
-# Edit .env: set MODEL (and API_KEY for hosted models)
+# Edit .env: set MODEL (see .env.example for ENV, LITELLM_*)
 
 # 5. Start the Chroma server (keep it running in its own terminal)
 chroma run --path chroma_data --port 8001
@@ -61,13 +61,13 @@ uvicorn src.app:app --reload
 The API is then at http://localhost:8000 (docs at http://localhost:8000/docs).
 Use `--port 9000` for another port, and `--host 0.0.0.0` to reach it from other machines.
 
-Set the model in `.env`. To switch models, change only these lines:
+Set the model in `.env`. All settings are read by `shared/config.py`. `MODEL` is the provider (`ollama` or `openai`); the model each one uses is set in `MODEL_MAPPER` in `shared/llm.py`:
 
-```bash
-MODEL=ollama/llama3.2:1b          # <provider>/<model-name>
-BASE_URL=http://localhost:11434
-API_KEY=
-```
+| `ENV` | `MODEL` | Client |
+|---|---|---|
+| `development` (default) | `ollama` | Ollama directly (`OLLAMA_BASE_URL`) |
+| any | `openai` | OpenAI through LiteLLM, using `LITELLM_BASE_URL` (required) and `OPEN_AI_API_KEY` |
+| `production` | `ollama` | Not supported: Ollama is for development only |
 
 Run the agents from the repo root:
 

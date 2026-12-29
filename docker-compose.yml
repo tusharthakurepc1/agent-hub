@@ -10,7 +10,7 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:  # these override .env
-      BASE_URL: http://ollama:11434
+      OLLAMA_BASE_URL: http://ollama:11434
       CHROMA_URL: http://chroma:8000
       TZ: Asia/Kolkata
     ports:

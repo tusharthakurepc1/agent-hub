@@ -5,11 +5,9 @@ langgraph
 langchain
 langchain-core
 
-# LLM providers: install the package for the provider in MODEL=<provider>/...
-langchain-ollama         # ollama/...
-# langchain-google-genai # google_genai/...
-# langchain-openai       # openai/...
-# langchain-anthropic    # anthropic/...
+# LLM clients (shared/llm.py)
+langchain-ollama         # ollama/... models in development
+langchain-litellm        # openai/... models (shared/llm.py)
 
 # Vector database (embeddings, semantic search)
 chromadb==1.5.9  # keep the same version as the chroma image in docker-compose.yml
@@ -26,9 +24,6 @@ langgraph-cli[inmem]
 # HTTP API (src/app.py): FastAPI app, served by uvicorn
 fastapi
 uvicorn[standard]  # ASGI server: `uvicorn src.app:app --reload`
-
-# Tracing and debugging
-langsmith
 
 # Loads .env
 python-dotenv

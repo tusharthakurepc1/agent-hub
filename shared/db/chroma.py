@@ -6,20 +6,19 @@
 Run a server on the local data:
     chroma run --path chroma_data --port 8001
 """
-import os
 from functools import lru_cache
 from urllib.parse import urlsplit
 
 import chromadb
 from chromadb.api import ClientAPI
 
-import shared.config  # noqa: F401  loads the root .env
+from shared.config import settings
 
 
 @lru_cache(maxsize=1)
 def get_chroma_client() -> ClientAPI:
     """Get or create the Chroma client. Raises ValueError if CHROMA_URL is missing or invalid."""
-    url = os.getenv("CHROMA_URL", "").strip()
+    url = settings.chroma_url
     if not url:
         raise ValueError("CHROMA_URL is not set. Add it to .env, e.g. CHROMA_URL=http://localhost:8001")
 

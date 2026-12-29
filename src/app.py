@@ -18,7 +18,6 @@ Errors always have the same shape: {"status": 404, "errors": [...], "detail": ".
 Docs and a form to try it: http://localhost:8000/docs
 """
 import logging
-import os
 from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI, Request
@@ -27,7 +26,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-import shared.config  # noqa: F401  loads .env
+from shared.config import settings
 from src.routers.agent import router as agent_router
 from src.routers.health import router as health_router
 
@@ -41,7 +40,7 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
-    logger.info("Starting agent-hub (model: %s)", os.getenv("MODEL", "not set"))
+    logger.info("Starting agent-hub (model: %s)", settings.model or "not set")
 
     # Open the knowledge base now, so the first request doesn't wait for it (non-fatal)
     try:
