@@ -45,8 +45,10 @@ async def lifespan(app: FastAPI):
 
     # Open the knowledge base now, so the first request doesn't wait for it (non-fatal)
     try:
-        from agents.knowledge_agent.knowledge import get_collection
-        logger.info("Knowledge base ready: %d chunks", get_collection().count())
+        from agents.knowledge_agent.knowledge import COLLECTION_NAME
+        from shared.db.chroma import get_chroma_client
+        collection = get_chroma_client().get_or_create_collection(COLLECTION_NAME)
+        logger.info("Knowledge base ready: %d chunks", collection.count())
     except Exception as e:
         logger.warning("Knowledge base warm-up failed (non-fatal): %s", e)
 

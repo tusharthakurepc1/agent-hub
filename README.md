@@ -20,6 +20,7 @@ agent-hub/
 │   ├── calculator.py     # safe arithmetic (assistant + basic-agent)
 │   ├── current_datetime.py
 │   ├── llm.py            # get_llm() and call_llm()
+│   ├── db/chroma.py      # get_chroma_client()
 │   └── memory.py         # forget_old(): short-term memory trimming
 ├── src/
 │   ├── app.py            # FastAPI app, mounts the routers under /agent-hub
@@ -50,7 +51,10 @@ pip install -e .
 cp .env.example .env
 # Edit .env: set MODEL (and API_KEY for hosted models)
 
-# 5. Run the API server
+# 5. Start the Chroma server (keep it running in its own terminal)
+chroma run --path chroma_data --port 8001
+
+# 6. Run the API server
 uvicorn src.app:app --reload
 ```
 

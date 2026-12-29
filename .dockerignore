@@ -1,0 +1,12 @@
+.env
+.env.*
+.git
+.venv
+venv
+chroma_data
+.langgraph_api
+*.egg-info
+**/__pycache__
+.vscode
+.idea
+.DS_Store

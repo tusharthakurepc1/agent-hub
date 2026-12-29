@@ -1,9 +1,9 @@
-"""Knowledge base: load PDFs into ChromaDB and search them.
+"""Knowledge base: load PDFs into ChromaDB (client: shared/db/chroma.py) and search them.
 
 Loading: each file gets a signature (SHA-256 of its bytes). Every stored chunk keeps
 it, so loading the same file again, even renamed, is skipped.
-Searching: Chroma embeds the query with the same model it used for the chunks and
-returns the closest ones.
+Searching: Chroma embeds the query with the same model it used for the chunks
+and returns the closest ones.
 
     from agents.knowledge_agent.knowledge import load_document, search
     load_document("document/report.pdf")
@@ -13,27 +13,17 @@ Load a file from the terminal:
     python -m agents.knowledge_agent.knowledge path/to/file.pdf
 """
 import hashlib
-from functools import lru_cache
 from pathlib import Path
 
-import chromadb
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from shared.config import REPO_ROOT
+from shared.db.chroma import get_chroma_client
 
 COLLECTION_NAME = "documents"
-DB_PATH = REPO_ROOT / "chroma_data"
 CHUNK_SIZE = 100  # characters per chunk; 500-1000 gives fuller passages (reload files after changing)
 CHUNK_OVERLAP = 20
 MAX_RESULTS = 20
-
-
-@lru_cache
-def get_collection() -> chromadb.Collection:
-    """Open the collection on first use, so importing this module has no side effects."""
-    client = chromadb.PersistentClient(path=str(DB_PATH))
-    return client.get_or_create_collection(name=COLLECTION_NAME)
 
 
 # ---------- Loading ----------
@@ -54,7 +44,7 @@ def load_document(file_path: str | Path) -> int:
         raise FileNotFoundError(f"No file at {file_path}")
 
     signature = file_signature(file_path)
-    collection = get_collection()
+    collection = get_chroma_client().get_or_create_collection(COLLECTION_NAME)
     if collection.get(where={"signature": signature}, limit=1)["ids"]:
         print(f"Skipped {file_path.name}: already loaded")
         return 0
@@ -92,7 +82,7 @@ def search(query: str, top_n: int = 5) -> list[dict]:
     Each result: {"text", "source", "page" (from 1), "distance" (lower = closer)}.
     """
     query = query.strip()
-    collection = get_collection()
+    collection = get_chroma_client().get_or_create_collection(COLLECTION_NAME)
     if not query or collection.count() == 0:
         return []
 

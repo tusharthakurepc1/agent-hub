@@ -12,7 +12,7 @@ langchain-ollama         # ollama/...
 # langchain-anthropic    # anthropic/...
 
 # Vector database (embeddings, semantic search)
-chromadb
+chromadb==1.5.9  # keep the same version as the chroma image in docker-compose.yml
 tokenizers<1  # chromadb's default embedding breaks on tokenizers 1.0 (no enable_truncation)
 
 # Document loading and chunking
