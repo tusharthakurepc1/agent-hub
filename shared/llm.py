@@ -25,7 +25,7 @@ from shared.config import settings
 # provider -> the model it uses. MODEL in .env is the provider; change the model here.
 MODEL_MAPPER = {
     "ollama": "llama3.2:1b",
-    "openai": "gpt-5.4-mini",
+    "openai": "gpt-6-luna",
 }
 
 
